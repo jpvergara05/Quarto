@@ -1,0 +1,1112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Quarto</title>
+<style>
+  :root {
+    --bg: #1f1410;
+    --panel: #2a1c14;
+    --wood: #6b4a30;
+    --wood-light: #8a6440;
+    --wood-dark: #3a2515;
+    --cell: #b48656;
+    --cell-hover: #d4a06c;
+    --cell-line: #5a3a22;
+    --light-piece: #efd4a4;
+    --light-piece-edge: #a07b48;
+    --dark-piece: #2a1408;
+    --dark-piece-edge: #5a2e16;
+    --hole: #160a04;
+    --accent: #e0a050;
+    --accent-soft: #c08040;
+    --text: #f0e0c8;
+    --text-dim: #b09078;
+    --win: #ffd070;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: radial-gradient(ellipse at top, #2a1c14 0%, #1a0e08 100%);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    min-height: 100vh;
+  }
+
+  #app {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 24px 16px 48px;
+  }
+
+  header {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 36px;
+    letter-spacing: 8px;
+    color: var(--accent);
+    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+  }
+
+  .subtitle {
+    color: var(--text-dim);
+    font-size: 13px;
+    margin-top: 4px;
+  }
+
+  #status {
+    text-align: center;
+    background: var(--panel);
+    border: 1px solid var(--wood);
+    border-radius: 8px;
+    padding: 14px 16px;
+    margin: 16px auto;
+    font-size: 16px;
+    min-height: 28px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+    transition: background 0.2s, border-color 0.2s;
+  }
+
+  #status.win {
+    background: linear-gradient(180deg, #5a3a10, #3a2408);
+    border-color: var(--accent);
+    color: var(--win);
+    font-weight: bold;
+    letter-spacing: 1px;
+    box-shadow: 0 0 24px rgba(224, 160, 80, 0.3);
+  }
+
+  #status.thinking { color: var(--accent-soft); font-style: italic; }
+
+  .layout {
+    display: flex;
+    gap: 28px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .col-board {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .col-side {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-width: 220px;
+  }
+
+  /* --- Board --- */
+  #board {
+    display: grid;
+    grid-template-columns: repeat(4, 96px);
+    grid-template-rows: repeat(4, 96px);
+    gap: 6px;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--wood-dark), var(--wood));
+    border-radius: 12px;
+    box-shadow:
+      0 8px 24px rgba(0,0,0,0.5),
+      inset 0 0 0 2px rgba(0,0,0,0.4),
+      inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+
+  .cell {
+    background: var(--cell);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.3),
+      inset 0 -1px 0 rgba(255,255,255,0.08);
+    transition: background 0.15s;
+  }
+
+  .cell.empty.placeable { cursor: pointer; }
+  .cell.empty.placeable:hover { background: var(--cell-hover); }
+  .cell.empty.placeable:hover::after {
+    content: '';
+    position: absolute;
+    inset: 30%;
+    border: 2px dashed rgba(0,0,0,0.3);
+    border-radius: 50%;
+  }
+  .cell.win {
+    background: linear-gradient(135deg, #ffd070, #c08040);
+    animation: winPulse 1.4s ease-in-out infinite;
+  }
+  @keyframes winPulse {
+    0%, 100% {
+      box-shadow:
+        inset 0 2px 4px rgba(0,0,0,0.3),
+        0 0 12px rgba(255, 208, 112, 0.5);
+    }
+    50% {
+      box-shadow:
+        inset 0 2px 4px rgba(0,0,0,0.3),
+        0 0 28px rgba(255, 208, 112, 1);
+    }
+  }
+  .cell.danger-preview {
+    background: linear-gradient(135deg, #d85c4a, #8a2c1c);
+    box-shadow:
+      inset 0 2px 4px rgba(0,0,0,0.3),
+      0 0 16px rgba(220, 80, 60, 0.55);
+  }
+  .cell.danger-preview::before {
+    content: '✕';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: rgba(255,255,255,0.9);
+    font-size: 36px;
+    font-weight: bold;
+    text-shadow: 0 1px 3px rgba(0,0,0,0.6);
+    pointer-events: none;
+  }
+
+  /* --- Piece styling --- */
+  .piece {
+    --p-color: var(--light-piece);
+    --p-edge: var(--light-piece-edge);
+    --p-size: 60px;
+    --p-radius: 50%;
+    width: var(--p-size);
+    height: var(--p-size);
+    background: var(--p-color);
+    border: 2px solid var(--p-edge);
+    border-radius: var(--p-radius);
+    position: relative;
+    box-shadow:
+      0 3px 6px rgba(0,0,0,0.4),
+      inset 0 2px 0 rgba(255,255,255,0.15),
+      inset 0 -2px 4px rgba(0,0,0,0.2);
+    flex-shrink: 0;
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .piece.dark {
+    --p-color: var(--dark-piece);
+    --p-edge: var(--dark-piece-edge);
+  }
+  .piece.square { --p-radius: 6px; }
+  .piece.round  { --p-radius: 50%; }
+  .piece.tall   { --p-size: 64px; }
+  .piece.short  { --p-size: 42px; }
+
+  .piece.hollow::before {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 42%;
+    height: 42%;
+    background: var(--hole);
+    border-radius: 50%;
+    box-shadow:
+      inset 0 2px 3px rgba(0,0,0,0.9),
+      0 1px 0 rgba(255,255,255,0.15);
+  }
+
+  /* Tall piece visual emphasis: extra inner highlight ring */
+  .piece.tall::after {
+    content: '';
+    position: absolute;
+    inset: 4px;
+    border-radius: inherit;
+    border: 1px solid rgba(255,255,255,0.08);
+    pointer-events: none;
+  }
+
+  /* --- Pending area --- */
+  #pending-area {
+    background: var(--panel);
+    border: 1px solid var(--wood);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
+  }
+
+  #pending-area .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+  }
+
+  #pending-slot {
+    height: 90px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.25);
+    border-radius: 8px;
+    border: 1px dashed rgba(255,255,255,0.08);
+  }
+  #pending-slot.has-piece {
+    border-style: solid;
+    border-color: var(--accent);
+    box-shadow: inset 0 0 16px rgba(224, 160, 80, 0.15);
+  }
+  #pending-slot .empty-text {
+    color: var(--text-dim);
+    font-size: 12px;
+    font-style: italic;
+  }
+
+  /* --- Bank --- */
+  #bank {
+    background: var(--panel);
+    border: 1px solid var(--wood);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  #bank .label {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-dim);
+    margin-bottom: 12px;
+    display: flex;
+    justify-content: space-between;
+  }
+
+  #pieces {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    justify-items: center;
+  }
+
+  .piece-slot {
+    width: 76px;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(0,0,0,0.18);
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.04);
+    position: relative;
+  }
+  .piece-slot.used { opacity: 0.18; }
+  .piece-slot.used .piece { filter: grayscale(0.6); }
+  .piece-slot.selectable { cursor: pointer; transition: transform 0.1s, background 0.15s; }
+  .piece-slot.selectable:hover {
+    background: rgba(224, 160, 80, 0.18);
+    transform: translateY(-2px);
+  }
+  .piece-slot.selectable:hover .piece {
+    box-shadow:
+      0 6px 10px rgba(0,0,0,0.5),
+      inset 0 2px 0 rgba(255,255,255,0.2),
+      0 0 0 2px rgba(224, 160, 80, 0.5);
+  }
+
+  /* Threat indicator: this piece would let opponent win on their next move. */
+  .piece-slot.threat {
+    background: rgba(220, 80, 60, 0.12);
+    border-color: rgba(220, 80, 60, 0.5);
+    box-shadow: 0 0 12px rgba(220, 80, 60, 0.25);
+  }
+  .piece-slot.threat::after {
+    content: '⚠';
+    position: absolute;
+    top: 2px;
+    right: 5px;
+    font-size: 13px;
+    color: #ff8060;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.6);
+    pointer-events: none;
+  }
+  .piece-slot.threat.selectable:hover {
+    background: rgba(220, 80, 60, 0.28);
+  }
+  .piece-slot.threat.selectable:hover .piece {
+    box-shadow:
+      0 6px 10px rgba(0,0,0,0.5),
+      inset 0 2px 0 rgba(255,255,255,0.2),
+      0 0 0 2px rgba(220, 80, 60, 0.7);
+  }
+
+  button.icon-btn {
+    padding: 8px 12px;
+    min-width: 40px;
+    font-size: 16px;
+    line-height: 1;
+  }
+
+  /* --- Controls --- */
+  #controls {
+    margin-top: 24px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+
+  button, select {
+    background: var(--wood);
+    color: var(--text);
+    border: 1px solid var(--wood-light);
+    border-radius: 6px;
+    padding: 8px 16px;
+    font-size: 14px;
+    font-family: inherit;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  button:hover, select:hover { background: var(--wood-light); border-color: var(--accent-soft); }
+  button.primary {
+    background: linear-gradient(180deg, var(--accent-soft), #8a5530);
+    border-color: var(--accent);
+  }
+  button.primary:hover { background: linear-gradient(180deg, var(--accent), var(--accent-soft)); }
+
+  label.toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text-dim);
+    font-size: 14px;
+    cursor: pointer;
+  }
+  label.toggle input { cursor: pointer; }
+
+  .player-pill {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 12px;
+    background: rgba(224, 160, 80, 0.18);
+    color: var(--accent);
+    font-weight: bold;
+    font-size: 14px;
+  }
+
+  details.help {
+    margin-top: 24px;
+    background: var(--panel);
+    border: 1px solid var(--wood);
+    border-radius: 8px;
+    padding: 8px 14px;
+    color: var(--text-dim);
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  details.help summary {
+    cursor: pointer;
+    color: var(--text);
+    padding: 6px 0;
+    font-size: 14px;
+  }
+  details.help ul { margin: 6px 0 12px 18px; padding: 0; }
+
+  @media (max-width: 760px) {
+    #board {
+      grid-template-columns: repeat(4, 72px);
+      grid-template-rows: repeat(4, 72px);
+    }
+    .piece.tall  { --p-size: 50px; }
+    .piece.short { --p-size: 34px; }
+    .piece-slot { width: 62px; height: 62px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>QUARTO</h1>
+    <div class="subtitle">Hand your opponent a piece — but don't give them the win.</div>
+  </header>
+
+  <div id="status">Loading…</div>
+
+  <div class="layout">
+    <div class="col-board">
+      <div id="board"></div>
+    </div>
+    <div class="col-side">
+      <div id="pending-area">
+        <div class="label">Piece to place</div>
+        <div id="pending-slot"><span class="empty-text">none yet</span></div>
+      </div>
+      <div id="bank">
+        <div class="label"><span>Pieces</span><span id="bank-count">16 left</span></div>
+        <div id="pieces"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="controls">
+    <button id="new-game" class="primary">New Game</button>
+    <label class="toggle">
+      <input type="checkbox" id="ai-toggle" checked />
+      AI opponent (Player 2)
+    </label>
+    <select id="difficulty">
+      <option value="easy">Easy</option>
+      <option value="medium" selected>Medium</option>
+      <option value="hard">Hard</option>
+    </select>
+    <label class="toggle" title="Highlight pieces in the bank that would let your opponent win.">
+      <input type="checkbox" id="threats-toggle" checked />
+      Show threats
+    </label>
+    <button id="mute-btn" class="icon-btn" title="Mute / unmute sound">🔊</button>
+  </div>
+
+  <details class="help">
+    <summary>How to play</summary>
+    <ul>
+      <li>Each piece has four traits: <b>color</b> (light/dark), <b>shape</b> (round/square), <b>height</b> (tall/short), <b>fill</b> (solid/hollow).</li>
+      <li>You don't choose your own piece — your opponent picks it from the bank and hands it to you. You must place it on any empty square.</li>
+      <li>After placing, you choose the next piece for your opponent.</li>
+      <li>Win by placing a piece that makes a row, column, or diagonal of four pieces all sharing at least one trait. The game auto-calls <b>QUARTO!</b> on a winning placement.</li>
+      <li>If all 16 pieces are placed without a winning line, it's a draw.</li>
+    </ul>
+  </details>
+</div>
+
+<script>
+"use strict";
+
+// ---------------------- Game model ----------------------
+
+const N = 16;
+
+// Piece encoding (4 bits): bit 0 = color (0 light, 1 dark)
+//                          bit 1 = shape (0 round, 1 square)
+//                          bit 2 = height (0 short, 1 tall)
+//                          bit 3 = fill   (0 solid, 1 hollow)
+
+const LINES = (() => {
+  const lines = [];
+  for (let r = 0; r < 4; r++) lines.push([r*4, r*4+1, r*4+2, r*4+3]);
+  for (let c = 0; c < 4; c++) lines.push([c, c+4, c+8, c+12]);
+  lines.push([0, 5, 10, 15]);
+  lines.push([3, 6, 9, 12]);
+  return lines;
+})();
+
+function pieceClasses(p) {
+  return [
+    (p & 1) ? 'dark'   : 'light',
+    (p & 2) ? 'square' : 'round',
+    (p & 4) ? 'tall'   : 'short',
+    (p & 8) ? 'hollow' : 'solid',
+  ];
+}
+
+function pieceLabel(p) {
+  const cs = pieceClasses(p);
+  return cs.map(s => s[0].toUpperCase() + s.slice(1)).join(' ');
+}
+
+function lineSharedBits(line, board) {
+  // Returns a 4-bit mask of attributes shared by all four cells in `line`,
+  // or 0 if any cell is empty or no attribute is shared.
+  const a = board[line[0]], b = board[line[1]], c = board[line[2]], d = board[line[3]];
+  if (a === null || b === null || c === null || d === null) return 0;
+  // Bit k of `shared` is 1 iff all four pieces agree on attribute k.
+  return (~(a ^ b)) & (~(a ^ c)) & (~(a ^ d)) & 0xF;
+}
+
+function findWin(board) {
+  for (let i = 0; i < LINES.length; i++) {
+    const shared = lineSharedBits(LINES[i], board);
+    if (shared !== 0) return { line: LINES[i], lineIdx: i, shared };
+  }
+  return null;
+}
+
+// Describes the win in plain English: e.g. "4 in a row — all tall".
+const ATTR_NAMES = [
+  ['light', 'dark'],     // bit 0
+  ['round', 'square'],   // bit 1
+  ['short', 'tall'],     // bit 2
+  ['solid', 'hollow'],   // bit 3
+];
+
+function describeWin(win, board) {
+  const lineType =
+    win.lineIdx < 4  ? `row ${win.lineIdx + 1}` :
+    win.lineIdx < 8  ? `column ${win.lineIdx - 3}` :
+    win.lineIdx === 8 ? 'the ↘ diagonal' :
+                        'the ↙ diagonal';
+
+  const sample = board[win.line[0]];
+  const traits = [];
+  for (let bit = 0; bit < 4; bit++) {
+    if (win.shared & (1 << bit)) {
+      const value = (sample >> bit) & 1;
+      traits.push(ATTR_NAMES[bit][value]);
+    }
+  }
+  // "all tall" vs. "all tall and hollow" vs. "all light, square, and tall"
+  let traitText;
+  if (traits.length === 1) traitText = `all ${traits[0]}`;
+  else if (traits.length === 2) traitText = `all ${traits[0]} and ${traits[1]}`;
+  else traitText = `all ${traits.slice(0, -1).join(', ')}, and ${traits[traits.length - 1]}`;
+
+  return `four in ${lineType} — ${traitText}`;
+}
+
+function emptyCells(board) {
+  const out = [];
+  for (let i = 0; i < N; i++) if (board[i] === null) out.push(i);
+  return out;
+}
+
+// Cells where placing `piece` would complete a Quarto.
+function winningCellsForPiece(board, piece) {
+  const cells = [];
+  for (let i = 0; i < N; i++) {
+    if (board[i] !== null) continue;
+    board[i] = piece;
+    if (findWin(board)) cells.push(i);
+    board[i] = null;
+  }
+  return cells;
+}
+
+// ---------------------- Sound (Web Audio synthesis) ----------------------
+
+const Sound = (() => {
+  let ctx = null;
+  let muted = false;
+
+  function ensureCtx() {
+    if (!ctx) {
+      const Ctor = window.AudioContext || window.webkitAudioContext;
+      if (!Ctor) return null;
+      ctx = new Ctor();
+    }
+    if (ctx.state === 'suspended') ctx.resume();
+    return ctx;
+  }
+
+  function tone({ freq, freqEnd, dur = 0.1, type = 'sine', vol = 0.15, attack = 0.005, release = 0.05, delay = 0 }) {
+    if (muted) return;
+    const c = ensureCtx();
+    if (!c) return;
+    const t0 = c.currentTime + delay;
+    const osc = c.createOscillator();
+    const gain = c.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, t0);
+    if (freqEnd != null) osc.frequency.linearRampToValueAtTime(freqEnd, t0 + dur);
+    gain.gain.setValueAtTime(0, t0);
+    gain.gain.linearRampToValueAtTime(vol, t0 + attack);
+    gain.gain.linearRampToValueAtTime(0, t0 + dur + release);
+    osc.connect(gain).connect(c.destination);
+    osc.start(t0);
+    osc.stop(t0 + dur + release + 0.02);
+  }
+
+  return {
+    place() {
+      tone({ freq: 320, freqEnd: 200, dur: 0.07, type: 'triangle', vol: 0.18 });
+      tone({ freq: 130, dur: 0.13, type: 'sine', vol: 0.10, delay: 0.03 });
+    },
+    select() {
+      tone({ freq: 660, dur: 0.05, type: 'sine', vol: 0.10 });
+      tone({ freq: 990, dur: 0.07, type: 'sine', vol: 0.08, delay: 0.05 });
+    },
+    win() {
+      // C5, E5, G5, C6 arpeggio
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) =>
+        tone({ freq: f, dur: 0.18, type: 'triangle', vol: 0.18, delay: i * 0.10 })
+      );
+    },
+    draw() {
+      tone({ freq: 330, dur: 0.25, type: 'sine', vol: 0.10 });
+      tone({ freq: 220, dur: 0.40, type: 'sine', vol: 0.10, delay: 0.18 });
+    },
+    setMuted(v) { muted = v; },
+    isMuted() { return muted; },
+  };
+})();
+
+// ---------------------- AI (minimax + alpha-beta) ----------------------
+
+const AI_PLAYER = 1; // AI is always Player 2 when enabled
+
+function minimax(state, depth, alpha, beta) {
+  // state: { board, available (Set), pending, toMove }
+  if (depth === 0) return 0;
+
+  const isAi = state.toMove === AI_PLAYER;
+
+  if (state.pending !== null) {
+    const empties = emptyCells(state.board);
+    if (empties.length === 0) return 0;
+
+    let best = isAi ? -Infinity : Infinity;
+
+    for (const c of empties) {
+      state.board[c] = state.pending;
+
+      if (findWin(state.board)) {
+        const score = isAi ? 1000 + depth : -1000 - depth;
+        state.board[c] = null;
+        if (isAi) {
+          if (score > best) best = score;
+          if (score > alpha) alpha = score;
+        } else {
+          if (score < best) best = score;
+          if (score < beta)  beta  = score;
+        }
+        if (beta <= alpha) return best;
+        continue;
+      }
+
+      // Transition: same player now selects.
+      const oldPending = state.pending;
+      state.pending = null;
+      const score = (state.available.size === 0)
+        ? 0  // draw: board now full, no pieces to give
+        : minimax(state, depth - 1, alpha, beta);
+      state.pending = oldPending;
+      state.board[c] = null;
+
+      if (isAi) {
+        if (score > best) best = score;
+        if (score > alpha) alpha = score;
+      } else {
+        if (score < best) best = score;
+        if (score < beta)  beta  = score;
+      }
+      if (beta <= alpha) break;
+    }
+    return best;
+  } else {
+    // Select phase
+    if (state.available.size === 0) return 0;
+
+    let best = isAi ? -Infinity : Infinity;
+    const pieces = [...state.available];
+
+    for (const p of pieces) {
+      state.available.delete(p);
+      state.pending = p;
+      const oldToMove = state.toMove;
+      state.toMove = 1 - state.toMove;
+
+      const score = minimax(state, depth - 1, alpha, beta);
+
+      state.toMove = oldToMove;
+      state.pending = null;
+      state.available.add(p);
+
+      if (isAi) {
+        if (score > best) best = score;
+        if (score > alpha) alpha = score;
+      } else {
+        if (score < best) best = score;
+        if (score < beta)  beta  = score;
+      }
+      if (beta <= alpha) break;
+    }
+    return best;
+  }
+}
+
+function aiDepth(remaining, difficulty) {
+  // remaining = number of pieces still to be placed (available + pending if set)
+  if (difficulty === 'easy') return 2;
+  if (difficulty === 'medium') {
+    if (remaining > 12) return 2;
+    if (remaining > 8)  return 4;
+    if (remaining > 4)  return 6;
+    return 99;
+  }
+  // hard
+  if (remaining > 12) return 4;
+  if (remaining > 9)  return 6;
+  if (remaining > 6)  return 8;
+  if (remaining > 3)  return 10;
+  return 99;
+}
+
+function aiChoosePlacement(state, difficulty) {
+  // state.toMove === AI, state.pending !== null
+  const empties = emptyCells(state.board);
+
+  // Quick win check
+  for (const c of empties) {
+    state.board[c] = state.pending;
+    if (findWin(state.board)) {
+      state.board[c] = null;
+      return c;
+    }
+    state.board[c] = null;
+  }
+
+  const remaining = state.available.size + 1;
+  const depth = aiDepth(remaining, difficulty);
+
+  let bestCell = empties[0];
+  let bestScore = -Infinity;
+
+  for (const c of empties) {
+    state.board[c] = state.pending;
+    const oldPending = state.pending;
+    state.pending = null;
+    const score = (state.available.size === 0)
+      ? 0
+      : minimax(state, depth - 1, -Infinity, Infinity);
+    state.pending = oldPending;
+    state.board[c] = null;
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestCell = c;
+    }
+  }
+  return bestCell;
+}
+
+function aiChooseSelection(state, difficulty) {
+  // state.toMove === AI, state.pending === null
+  const pieces = [...state.available];
+  if (pieces.length === 0) return null;
+
+  const remaining = state.available.size;
+  const depth = aiDepth(remaining, difficulty);
+
+  let bestPiece = pieces[0];
+  let bestScore = -Infinity;
+
+  for (const p of pieces) {
+    state.available.delete(p);
+    state.pending = p;
+    const oldToMove = state.toMove;
+    state.toMove = 1 - state.toMove;
+
+    const score = minimax(state, depth - 1, -Infinity, Infinity);
+
+    state.toMove = oldToMove;
+    state.pending = null;
+    state.available.add(p);
+
+    if (score > bestScore) {
+      bestScore = score;
+      bestPiece = p;
+    }
+  }
+  return bestPiece;
+}
+
+// ---------------------- Game state & UI ----------------------
+
+let state;
+
+function newGame() {
+  state = {
+    board: Array(N).fill(null),
+    available: new Set(Array.from({length: N}, (_, i) => i)),
+    pending: null,
+    toMove: 0,         // P1 (human) selects first
+    phase: 'select',   // 'select' | 'place' | 'over'
+    winner: null,      // null | 0 | 1 | 'draw'
+    winningLine: null,
+    winInfo: null,     // { line, lineIdx, shared } | null
+    aiEnabled: document.getElementById('ai-toggle').checked,
+    difficulty: document.getElementById('difficulty').value,
+    showThreats: document.getElementById('threats-toggle').checked,
+    busy: false,
+  };
+  render();
+  maybeAiTurn();
+}
+
+function isAiTurn() {
+  return state.aiEnabled && state.phase !== 'over' && state.toMove === AI_PLAYER;
+}
+
+function playerName(idx) {
+  if (state.aiEnabled && idx === AI_PLAYER) return 'AI';
+  return 'Player ' + (idx + 1);
+}
+
+function selectPiece(p) {
+  if (state.phase !== 'select' || state.busy) return;
+  if (!state.available.has(p)) return;
+
+  state.available.delete(p);
+  state.pending = p;
+  state.toMove = 1 - state.toMove;
+  state.phase = 'place';
+  Sound.select();
+  render();
+  maybeAiTurn();
+}
+
+function placePiece(cell) {
+  if (state.phase !== 'place' || state.busy) return;
+  if (state.board[cell] !== null) return;
+  if (state.pending === null) return;
+
+  state.board[cell] = state.pending;
+  const placed = state.pending;
+  state.pending = null;
+  Sound.place();
+
+  const win = findWin(state.board);
+  if (win) {
+    state.phase = 'over';
+    state.winner = state.toMove;
+    state.winningLine = win.line;
+    state.winInfo = win;
+    setTimeout(() => Sound.win(), 220);
+    render();
+    return;
+  }
+
+  if (state.available.size === 0) {
+    state.phase = 'over';
+    state.winner = 'draw';
+    setTimeout(() => Sound.draw(), 200);
+    render();
+    return;
+  }
+
+  // Same player now selects
+  state.phase = 'select';
+  render();
+  maybeAiTurn();
+}
+
+function maybeAiTurn() {
+  if (!isAiTurn()) return;
+  state.busy = true;
+  setStatus('AI is thinking…', 'thinking');
+  // Yield to UI before heavy work.
+  setTimeout(() => {
+    try {
+      if (state.phase === 'place') {
+        const cell = aiChoosePlacement(state, state.difficulty);
+        state.busy = false;
+        placePiece(cell);
+      } else if (state.phase === 'select') {
+        const piece = aiChooseSelection(state, state.difficulty);
+        state.busy = false;
+        selectPiece(piece);
+      }
+    } catch (err) {
+      state.busy = false;
+      console.error(err);
+      setStatus('AI error: ' + err.message);
+    }
+  }, 240);
+}
+
+// ---------------------- Rendering ----------------------
+
+function makePieceEl(p, sizeClass) {
+  const el = document.createElement('div');
+  el.className = 'piece ' + pieceClasses(p).join(' ');
+  if (sizeClass) el.classList.add(sizeClass);
+  el.title = pieceLabel(p);
+  return el;
+}
+
+function setStatus(text, cls) {
+  const s = document.getElementById('status');
+  s.textContent = text;
+  s.className = cls || '';
+}
+
+function buildStatusText() {
+  if (state.phase === 'over') {
+    if (state.winner === 'draw') return "It's a draw — every piece placed without a Quarto.";
+    const desc = state.winInfo ? describeWin(state.winInfo, state.board) : '';
+    return `QUARTO! ${playerName(state.winner)} wins — ${desc}.`;
+  }
+  const me = playerName(state.toMove);
+  if (state.busy) return 'AI is thinking…';
+  if (state.phase === 'select') {
+    return `${me} — choose a piece to give your opponent.`;
+  }
+  // place
+  return `${me} — place the piece your opponent gave you.`;
+}
+
+function render() {
+  // Status
+  const statusCls = state.phase === 'over'
+    ? (state.winner === 'draw' ? '' : 'win')
+    : (state.busy ? 'thinking' : '');
+  setStatus(buildStatusText(), statusCls);
+
+  // Board
+  const boardEl = document.getElementById('board');
+  boardEl.innerHTML = '';
+  const placeable = state.phase === 'place' && !isAiTurn() && !state.busy;
+  const cellEls = [];
+  for (let i = 0; i < N; i++) {
+    const cell = document.createElement('div');
+    cell.className = 'cell';
+    if (state.winningLine && state.winningLine.includes(i)) cell.classList.add('win');
+    const p = state.board[i];
+    if (p === null) {
+      cell.classList.add('empty');
+      if (placeable) cell.classList.add('placeable');
+      cell.addEventListener('click', () => placePiece(i));
+    } else {
+      cell.appendChild(makePieceEl(p));
+    }
+    cellEls.push(cell);
+    boardEl.appendChild(cell);
+  }
+
+  // Pending
+  const pendingSlot = document.getElementById('pending-slot');
+  pendingSlot.innerHTML = '';
+  if (state.pending !== null) {
+    pendingSlot.classList.add('has-piece');
+    pendingSlot.appendChild(makePieceEl(state.pending));
+  } else {
+    pendingSlot.classList.remove('has-piece');
+    const span = document.createElement('span');
+    span.className = 'empty-text';
+    span.textContent = state.phase === 'over' ? '—' : 'awaiting selection';
+    pendingSlot.appendChild(span);
+  }
+
+  // Bank
+  const pieces = document.getElementById('pieces');
+  pieces.innerHTML = '';
+  const selectable = state.phase === 'select' && !isAiTurn() && !state.busy;
+  let threatCount = 0;
+  for (let p = 0; p < N; p++) {
+    const slot = document.createElement('div');
+    slot.className = 'piece-slot';
+    const usedOnBoard = state.board.includes(p);
+    const isPending = state.pending === p;
+    const inBank = state.available.has(p);
+
+    if (usedOnBoard || isPending) {
+      slot.classList.add('used');
+      slot.appendChild(makePieceEl(p));
+    } else if (inBank) {
+      if (selectable) {
+        slot.classList.add('selectable');
+        slot.title = 'Give this to ' + playerName(1 - state.toMove);
+        slot.addEventListener('click', () => selectPiece(p));
+
+        if (state.showThreats) {
+          const winCells = winningCellsForPiece(state.board, p);
+          if (winCells.length > 0) {
+            threatCount++;
+            slot.classList.add('threat');
+            slot.title =
+              `⚠ ${playerName(1 - state.toMove)} could win by placing this — `
+              + `${winCells.length} winning cell${winCells.length > 1 ? 's' : ''}.`;
+            slot.addEventListener('mouseenter', () => {
+              winCells.forEach(c => cellEls[c].classList.add('danger-preview'));
+            });
+            slot.addEventListener('mouseleave', () => {
+              winCells.forEach(c => cellEls[c].classList.remove('danger-preview'));
+            });
+          }
+        }
+      }
+      slot.appendChild(makePieceEl(p));
+    }
+    pieces.appendChild(slot);
+  }
+  const bankCount = document.getElementById('bank-count');
+  if (selectable && state.showThreats && threatCount > 0) {
+    bankCount.textContent = `${state.available.size} left · ${threatCount} ⚠`;
+  } else {
+    bankCount.textContent = `${state.available.size} left`;
+  }
+}
+
+// ---------------------- Wire up ----------------------
+
+const SETTINGS_KEY = 'quarto.settings.v1';
+
+function loadSettings() {
+  let s = {};
+  try { s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}'); } catch {}
+  const ai = document.getElementById('ai-toggle');
+  const diff = document.getElementById('difficulty');
+  const threats = document.getElementById('threats-toggle');
+  if (typeof s.aiEnabled === 'boolean') ai.checked = s.aiEnabled;
+  if (typeof s.difficulty === 'string') diff.value = s.difficulty;
+  if (typeof s.showThreats === 'boolean') threats.checked = s.showThreats;
+  if (typeof s.muted === 'boolean') Sound.setMuted(s.muted);
+  updateMuteButton();
+}
+
+function saveSettings() {
+  const s = {
+    aiEnabled: document.getElementById('ai-toggle').checked,
+    difficulty: document.getElementById('difficulty').value,
+    showThreats: document.getElementById('threats-toggle').checked,
+    muted: Sound.isMuted(),
+  };
+  try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch {}
+}
+
+function updateMuteButton() {
+  document.getElementById('mute-btn').textContent = Sound.isMuted() ? '🔇' : '🔊';
+}
+
+document.getElementById('new-game').addEventListener('click', newGame);
+document.getElementById('ai-toggle').addEventListener('change', saveSettings);
+document.getElementById('difficulty').addEventListener('change', () => {
+  if (state) state.difficulty = document.getElementById('difficulty').value;
+  saveSettings();
+});
+document.getElementById('threats-toggle').addEventListener('change', () => {
+  if (state) {
+    state.showThreats = document.getElementById('threats-toggle').checked;
+    render();
+  }
+  saveSettings();
+});
+document.getElementById('mute-btn').addEventListener('click', () => {
+  Sound.setMuted(!Sound.isMuted());
+  updateMuteButton();
+  saveSettings();
+});
+
+loadSettings();
+
+// Self-test (lightweight): verify lineWins on a known case.
+(function selfTest() {
+  const test = Array(16).fill(null);
+  // Place four pieces sharing 'tall' (bit 2 = 1) in row 0.
+  test[0] = 0b0100; test[1] = 0b0101; test[2] = 0b0110; test[3] = 0b1100;
+  console.assert(findWin(test) !== null, 'expected a win on shared-tall row');
+  // 0b1000 differs on every attribute from at least one of the others (color, shape, height, fill).
+  test[3] = 0b1000;
+  console.assert(findWin(test) === null, 'expected no win when one piece breaks all attributes');
+})();
+
+newGame();
+</script>
+</body>
+</html>
