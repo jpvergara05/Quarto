@@ -31,95 +31,143 @@
   html, body {
     margin: 0;
     padding: 0;
-    background: radial-gradient(ellipse at top, #2a1c14 0%, #1a0e08 100%);
+    background:
+      radial-gradient(ellipse 80% 60% at 50% -10%, rgba(224, 160, 80, 0.12) 0%, transparent 70%),
+      radial-gradient(ellipse at top, #2a1c14 0%, #150a05 100%);
+    background-attachment: fixed;
     color: var(--text);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     min-height: 100vh;
   }
 
   #app {
-    max-width: 1100px;
+    max-width: 1240px;
     margin: 0 auto;
-    padding: 24px 16px 48px;
+    padding: 28px 20px 56px;
   }
 
   header {
     text-align: center;
-    margin-bottom: 16px;
+    margin-bottom: 20px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid rgba(224, 160, 80, 0.15);
   }
 
   h1 {
     margin: 0;
-    font-size: 36px;
-    letter-spacing: 8px;
+    font-size: 44px;
+    letter-spacing: 12px;
+    font-weight: 700;
     color: var(--accent);
-    text-shadow: 0 2px 8px rgba(0,0,0,0.6);
+    text-shadow:
+      0 2px 4px rgba(0,0,0,0.5),
+      0 0 24px rgba(224, 160, 80, 0.25);
   }
 
   .subtitle {
     color: var(--text-dim);
     font-size: 13px;
-    margin-top: 4px;
+    margin-top: 6px;
+    letter-spacing: 0.5px;
   }
 
   #status {
     text-align: center;
-    background: var(--panel);
+    background: linear-gradient(180deg, var(--panel), #20140d);
     border: 1px solid var(--wood);
-    border-radius: 8px;
-    padding: 14px 16px;
-    margin: 16px auto;
+    border-radius: 10px;
+    padding: 14px 20px;
+    margin: 0 auto 22px;
+    max-width: 720px;
     font-size: 16px;
-    min-height: 28px;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
-    transition: background 0.2s, border-color 0.2s;
+    min-height: 24px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.05),
+      0 2px 6px rgba(0,0,0,0.3);
+    transition: background 0.2s, border-color 0.2s, box-shadow 0.25s;
   }
 
   #status.win {
-    background: linear-gradient(180deg, #5a3a10, #3a2408);
+    background: linear-gradient(180deg, #6a4414, #3a2408);
     border-color: var(--accent);
     color: var(--win);
     font-weight: bold;
     letter-spacing: 1px;
-    box-shadow: 0 0 24px rgba(224, 160, 80, 0.3);
+    box-shadow:
+      0 0 28px rgba(224, 160, 80, 0.35),
+      inset 0 1px 0 rgba(255,255,255,0.08);
   }
 
   #status.thinking { color: var(--accent-soft); font-style: italic; }
 
+  /* --- 3-column layout --- */
   .layout {
-    display: flex;
-    gap: 28px;
-    align-items: flex-start;
-    flex-wrap: wrap;
-    justify-content: center;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr) 280px;
+    gap: 24px;
+    align-items: start;
   }
 
-  .col-board {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-  }
-
-  .col-side {
+  .col-left, .col-right {
     display: flex;
     flex-direction: column;
     gap: 16px;
-    min-width: 220px;
   }
 
-  /* --- Board --- */
+  .col-center {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Shared panel surface */
+  .panel {
+    background: linear-gradient(180deg, var(--panel), #20140d);
+    border: 1px solid var(--wood);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow:
+      inset 0 1px 0 rgba(255,255,255,0.04),
+      0 2px 8px rgba(0,0,0,0.25);
+  }
+  .panel-label {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.8px;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  /* --- Board (with coordinate labels) --- */
   #board {
     display: grid;
-    grid-template-columns: repeat(4, 96px);
-    grid-template-rows: repeat(4, 96px);
+    grid-template-columns: 22px repeat(4, 88px);
+    grid-template-rows: 22px repeat(4, 88px);
     gap: 6px;
-    padding: 14px;
-    background: linear-gradient(135deg, var(--wood-dark), var(--wood));
-    border-radius: 12px;
+    padding: 16px;
+    background:
+      linear-gradient(135deg, var(--wood-dark), var(--wood)),
+      var(--wood);
+    border-radius: 14px;
     box-shadow:
-      0 8px 24px rgba(0,0,0,0.5),
-      inset 0 0 0 2px rgba(0,0,0,0.4),
+      0 14px 40px rgba(0,0,0,0.6),
+      0 4px 0 rgba(0,0,0,0.35),
+      inset 0 0 0 2px rgba(0,0,0,0.35),
       inset 0 1px 0 rgba(255,255,255,0.08);
+  }
+
+  .board-col-label,
+  .board-row-label {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    color: rgba(240, 224, 200, 0.55);
+    text-shadow: 0 1px 1px rgba(0,0,0,0.5);
   }
 
   .cell {
@@ -147,6 +195,11 @@
   .cell.win {
     background: linear-gradient(135deg, #ffd070, #c08040);
     animation: winPulse 1.4s ease-in-out infinite;
+  }
+  .cell.last-move:not(.win):not(.danger-preview) {
+    box-shadow:
+      inset 0 0 0 3px rgba(224, 160, 80, 0.85),
+      inset 0 2px 4px rgba(0,0,0,0.3);
   }
   @keyframes winPulse {
     0%, 100% {
@@ -235,35 +288,26 @@
 
   /* --- Pending area --- */
   #pending-area {
-    background: var(--panel);
-    border: 1px solid var(--wood);
-    border-radius: 10px;
-    padding: 16px;
     text-align: center;
-    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
-  }
-
-  #pending-area .label {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--text-dim);
-    margin-bottom: 12px;
   }
 
   #pending-slot {
-    height: 90px;
+    height: 96px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0,0,0,0.25);
+    background:
+      radial-gradient(ellipse at center, rgba(224,160,80,0.05) 0%, rgba(0,0,0,0.35) 70%);
     border-radius: 8px;
     border: 1px dashed rgba(255,255,255,0.08);
+    transition: border-color 0.2s, box-shadow 0.2s;
   }
   #pending-slot.has-piece {
     border-style: solid;
     border-color: var(--accent);
-    box-shadow: inset 0 0 16px rgba(224, 160, 80, 0.15);
+    box-shadow:
+      inset 0 0 24px rgba(224, 160, 80, 0.18),
+      0 0 16px rgba(224, 160, 80, 0.12);
   }
   #pending-slot .empty-text {
     color: var(--text-dim);
@@ -272,41 +316,28 @@
   }
 
   /* --- Bank --- */
-  #bank {
-    background: var(--panel);
-    border: 1px solid var(--wood);
-    border-radius: 10px;
-    padding: 16px;
-  }
-
-  #bank .label {
-    font-size: 12px;
-    text-transform: uppercase;
-    letter-spacing: 1.5px;
-    color: var(--text-dim);
-    margin-bottom: 12px;
-    display: flex;
-    justify-content: space-between;
-  }
-
   #pieces {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
+    gap: 8px;
     justify-items: center;
   }
 
   .piece-slot {
-    width: 76px;
-    height: 76px;
+    width: 56px;
+    height: 56px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: rgba(0,0,0,0.18);
+    background: rgba(0,0,0,0.22);
     border-radius: 6px;
     border: 1px solid rgba(255,255,255,0.04);
     position: relative;
   }
+  /* Bank pieces scale down to fit the side column */
+  .piece-slot .piece.tall  { --p-size: 46px; }
+  .piece-slot .piece.short { --p-size: 30px; }
+  .piece-slot .piece.tall::after { inset: 3px; }
   .piece-slot.used { opacity: 0.18; }
   .piece-slot.used .piece { filter: grayscale(0.6); }
   .piece-slot.selectable { cursor: pointer; transition: transform 0.1s, background 0.15s; }
@@ -354,80 +385,199 @@
     line-height: 1;
   }
 
+  button:disabled, button:disabled:hover {
+    opacity: 0.35;
+    cursor: not-allowed;
+    background: var(--wood);
+    border-color: var(--wood-light);
+  }
+
+  /* --- Move log --- */
+  #log {
+    max-height: 540px;
+    overflow-y: auto;
+    font-size: 13px;
+    color: var(--text);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding-right: 4px;
+  }
+  #log::-webkit-scrollbar { width: 6px; }
+  #log::-webkit-scrollbar-track { background: transparent; }
+  #log::-webkit-scrollbar-thumb { background: var(--wood); border-radius: 3px; }
+  #log::-webkit-scrollbar-thumb:hover { background: var(--wood-light); }
+  #log .empty {
+    color: var(--text-dim);
+    font-style: italic;
+    font-size: 12px;
+    padding: 8px 4px;
+  }
+  .log-entry {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 6px;
+    border-radius: 5px;
+    background: rgba(0,0,0,0.18);
+    border-left: 2px solid transparent;
+  }
+  .log-entry.select { border-left-color: var(--accent); }
+  .log-entry.place { border-left-color: rgba(217, 184, 132, 0.7); }
+  .log-entry .num {
+    color: var(--text-dim);
+    font-size: 11px;
+    min-width: 22px;
+    text-align: right;
+  }
+  .log-entry .who {
+    color: var(--accent);
+    font-weight: bold;
+    min-width: 24px;
+  }
+  .log-entry.place .who { color: #d9b884; }
+  .log-entry .arrow { color: var(--text-dim); }
+  .log-entry .cell-ref {
+    font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+    color: var(--win);
+    background: rgba(0,0,0,0.25);
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 12px;
+  }
+  .log-entry .desc {
+    color: var(--text-dim);
+    font-size: 12px;
+  }
+
+  /* Mini piece used in the log */
+  .piece.mini {
+    border-width: 1px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.5);
+  }
+  .piece.mini.tall  { width: 18px; height: 18px; }
+  .piece.mini.short { width: 14px; height: 14px; }
+  .piece.mini.tall::after { display: none; }
+  .piece.mini.hollow::before {
+    width: 50%;
+    height: 50%;
+    box-shadow: inset 0 1px 1px rgba(0,0,0,0.9);
+  }
+
   /* --- Controls --- */
   #controls {
-    margin-top: 24px;
+    margin-top: 28px;
     display: flex;
-    gap: 12px;
+    gap: 10px;
     justify-content: center;
     flex-wrap: wrap;
     align-items: center;
+    padding: 14px;
+    background: linear-gradient(180deg, rgba(42, 28, 20, 0.5), rgba(32, 20, 13, 0.5));
+    border: 1px solid var(--wood);
+    border-radius: 10px;
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.04);
   }
 
   button, select {
-    background: var(--wood);
+    background: linear-gradient(180deg, var(--wood-light), var(--wood));
     color: var(--text);
     border: 1px solid var(--wood-light);
     border-radius: 6px;
-    padding: 8px 16px;
+    padding: 8px 14px;
     font-size: 14px;
     font-family: inherit;
     cursor: pointer;
-    transition: background 0.15s, border-color 0.15s;
+    transition: background 0.15s, border-color 0.15s, transform 0.05s, box-shadow 0.15s;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.3);
   }
-  button:hover, select:hover { background: var(--wood-light); border-color: var(--accent-soft); }
+  button:hover, select:hover {
+    background: linear-gradient(180deg, #a07a4d, var(--wood-light));
+    border-color: var(--accent-soft);
+  }
+  button:active { transform: translateY(1px); box-shadow: none; }
   button.primary {
-    background: linear-gradient(180deg, var(--accent-soft), #8a5530);
+    background: linear-gradient(180deg, var(--accent), var(--accent-soft));
     border-color: var(--accent);
+    color: #2a1408;
+    font-weight: 600;
   }
-  button.primary:hover { background: linear-gradient(180deg, var(--accent), var(--accent-soft)); }
+  button.primary:hover {
+    background: linear-gradient(180deg, #f4b870, var(--accent));
+    box-shadow: 0 2px 8px rgba(224, 160, 80, 0.35);
+  }
 
   label.toggle {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     color: var(--text-dim);
-    font-size: 14px;
+    font-size: 13px;
     cursor: pointer;
+    padding: 6px 10px;
+    border-radius: 6px;
+    transition: color 0.15s, background 0.15s;
   }
-  label.toggle input { cursor: pointer; }
+  label.toggle:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  label.toggle input { cursor: pointer; accent-color: var(--accent); }
 
-  .player-pill {
-    display: inline-block;
-    padding: 2px 10px;
-    border-radius: 12px;
+  .control-divider {
+    width: 1px;
+    height: 22px;
     background: rgba(224, 160, 80, 0.18);
-    color: var(--accent);
-    font-weight: bold;
-    font-size: 14px;
+    margin: 0 4px;
   }
 
   details.help {
-    margin-top: 24px;
-    background: var(--panel);
+    margin-top: 20px;
+    background: linear-gradient(180deg, var(--panel), #20140d);
     border: 1px solid var(--wood);
-    border-radius: 8px;
-    padding: 8px 14px;
+    border-radius: 10px;
+    padding: 4px 16px;
     color: var(--text-dim);
     font-size: 13px;
-    line-height: 1.6;
+    line-height: 1.65;
   }
   details.help summary {
     cursor: pointer;
     color: var(--text);
-    padding: 6px 0;
+    padding: 10px 0;
     font-size: 14px;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
   }
-  details.help ul { margin: 6px 0 12px 18px; padding: 0; }
+  details.help summary::-webkit-details-marker { display: none; }
+  details.help summary::before {
+    content: '›';
+    font-size: 18px;
+    color: var(--accent);
+    transition: transform 0.2s;
+    display: inline-block;
+  }
+  details.help[open] summary::before { transform: rotate(90deg); }
+  details.help ul { margin: 6px 0 14px 22px; padding: 0; }
+  details.help li { margin-bottom: 4px; }
+  details.help b { color: var(--text); }
 
+  @media (max-width: 1080px) {
+    .layout { grid-template-columns: 1fr; }
+    #log { max-height: 240px; }
+  }
   @media (max-width: 760px) {
+    h1 { font-size: 32px; letter-spacing: 6px; }
     #board {
-      grid-template-columns: repeat(4, 72px);
-      grid-template-rows: repeat(4, 72px);
+      grid-template-columns: 20px repeat(4, 72px);
+      grid-template-rows: 20px repeat(4, 72px);
+      padding: 12px;
     }
     .piece.tall  { --p-size: 50px; }
     .piece.short { --p-size: 34px; }
-    .piece-slot { width: 62px; height: 62px; }
+    .piece-slot { width: 52px; height: 52px; }
+    .piece-slot .piece.tall  { --p-size: 42px; }
+    .piece-slot .piece.short { --p-size: 28px; }
   }
 </style>
 </head>
@@ -441,32 +591,46 @@
   <div id="status">Loading…</div>
 
   <div class="layout">
-    <div class="col-board">
+    <aside class="col-left">
+      <div id="log-panel" class="panel">
+        <div class="panel-label"><span>Move log</span></div>
+        <div id="log"><span class="empty">No moves yet.</span></div>
+      </div>
+    </aside>
+    <main class="col-center">
       <div id="board"></div>
-    </div>
-    <div class="col-side">
-      <div id="pending-area">
-        <div class="label">Piece to place</div>
+    </main>
+    <aside class="col-right">
+      <div id="pending-area" class="panel">
+        <div class="panel-label"><span>Piece to place</span></div>
         <div id="pending-slot"><span class="empty-text">none yet</span></div>
       </div>
-      <div id="bank">
-        <div class="label"><span>Pieces</span><span id="bank-count">16 left</span></div>
+      <div id="bank" class="panel">
+        <div class="panel-label"><span>Pieces</span><span id="bank-count">16 left</span></div>
         <div id="pieces"></div>
       </div>
-    </div>
+    </aside>
   </div>
 
   <div id="controls">
     <button id="new-game" class="primary">New Game</button>
+    <button id="undo" title="Take back your last placement (steps past any AI moves).">↶ Undo</button>
+    <div class="control-divider"></div>
     <label class="toggle">
       <input type="checkbox" id="ai-toggle" checked />
-      AI opponent (Player 2)
+      AI opponent
     </label>
     <select id="difficulty">
       <option value="easy">Easy</option>
       <option value="medium" selected>Medium</option>
       <option value="hard">Hard</option>
     </select>
+    <select id="first-player" title="Who selects the first piece. Applies on next New Game.">
+      <option value="0" selected>Player 1 starts</option>
+      <option value="1">Player 2 starts</option>
+      <option value="random">Random start</option>
+    </select>
+    <div class="control-divider"></div>
     <label class="toggle" title="Highlight pieces in the bank that would let your opponent win.">
       <input type="checkbox" id="threats-toggle" checked />
       Show threats
@@ -478,7 +642,7 @@
     <summary>How to play</summary>
     <ul>
       <li>Each piece has four traits: <b>color</b> (light/dark), <b>shape</b> (round/square), <b>height</b> (tall/short), <b>fill</b> (solid/hollow).</li>
-      <li>You don't choose your own piece — your opponent picks it from the bank and hands it to you. You must place it on any empty square.</li>
+      <li>You don't choose your own piece, your opponent picks it from the bank and hands it to you. You must place it on any empty square.</li>
       <li>After placing, you choose the next piece for your opponent.</li>
       <li>Win by placing a piece that makes a row, column, or diagonal of four pieces all sharing at least one trait. The game auto-calls <b>QUARTO!</b> on a winning placement.</li>
       <li>If all 16 pieces are placed without a winning line, it's a draw.</li>
@@ -576,6 +740,10 @@ function emptyCells(board) {
   return out;
 }
 
+function cellLabel(i) {
+  return String.fromCharCode(65 + (i % 4)) + (Math.floor(i / 4) + 1);
+}
+
 // Cells where placing `piece` would complete a Quarto.
 function winningCellsForPiece(board, piece) {
   const cells = [];
@@ -622,14 +790,98 @@ const Sound = (() => {
     osc.stop(t0 + dur + release + 0.02);
   }
 
+  function noiseBuffer(seconds) {
+    const c = ensureCtx();
+    if (!c) return null;
+    const len = Math.max(1, Math.floor(c.sampleRate * seconds));
+    const buf = c.createBuffer(1, len, c.sampleRate);
+    const data = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+    return buf;
+  }
+
   return {
+    // Wooden "click + thunk" — short bandpassed noise transient layered over
+    // a fast-decaying low-frequency body, with a brief mid-harmonic for grain.
     place() {
-      tone({ freq: 320, freqEnd: 200, dur: 0.07, type: 'triangle', vol: 0.18 });
-      tone({ freq: 130, dur: 0.13, type: 'sine', vol: 0.10, delay: 0.03 });
+      if (muted) return;
+      const c = ensureCtx();
+      if (!c) return;
+      const t0 = c.currentTime;
+
+      // 1. Click transient (the wood-on-wood tap)
+      const click = c.createBufferSource();
+      click.buffer = noiseBuffer(0.045);
+      const clickFilter = c.createBiquadFilter();
+      clickFilter.type = 'bandpass';
+      clickFilter.frequency.value = 2400;
+      clickFilter.Q.value = 5;
+      const clickGain = c.createGain();
+      clickGain.gain.setValueAtTime(0, t0);
+      clickGain.gain.linearRampToValueAtTime(0.22, t0 + 0.002);
+      clickGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.04);
+      click.connect(clickFilter).connect(clickGain).connect(c.destination);
+      click.start(t0);
+      click.stop(t0 + 0.06);
+
+      // 2. Low body resonance (the thunk)
+      const body = c.createOscillator();
+      body.type = 'sine';
+      body.frequency.setValueAtTime(195, t0);
+      body.frequency.exponentialRampToValueAtTime(120, t0 + 0.13);
+      const bodyGain = c.createGain();
+      bodyGain.gain.setValueAtTime(0, t0);
+      bodyGain.gain.linearRampToValueAtTime(0.32, t0 + 0.004);
+      bodyGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.20);
+      body.connect(bodyGain).connect(c.destination);
+      body.start(t0);
+      body.stop(t0 + 0.22);
+
+      // 3. Mid harmonic for wood grain
+      const mid = c.createOscillator();
+      mid.type = 'triangle';
+      mid.frequency.setValueAtTime(540, t0);
+      mid.frequency.exponentialRampToValueAtTime(360, t0 + 0.06);
+      const midGain = c.createGain();
+      midGain.gain.setValueAtTime(0, t0);
+      midGain.gain.linearRampToValueAtTime(0.07, t0 + 0.003);
+      midGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.09);
+      mid.connect(midGain).connect(c.destination);
+      mid.start(t0);
+      mid.stop(t0 + 0.10);
     },
+
+    // Swoosh — bandpass-filtered noise with a frequency sweep, like sliding a piece across the table.
     select() {
-      tone({ freq: 660, dur: 0.05, type: 'sine', vol: 0.10 });
-      tone({ freq: 990, dur: 0.07, type: 'sine', vol: 0.08, delay: 0.05 });
+      if (muted) return;
+      const c = ensureCtx();
+      if (!c) return;
+      const t0 = c.currentTime;
+      const dur = 0.22;
+
+      const noise = c.createBufferSource();
+      noise.buffer = noiseBuffer(dur + 0.05);
+
+      const bp = c.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.value = 1.4;
+      bp.frequency.setValueAtTime(550, t0);
+      bp.frequency.exponentialRampToValueAtTime(2400, t0 + dur * 0.55);
+      bp.frequency.exponentialRampToValueAtTime(1100, t0 + dur);
+
+      const hp = c.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 280;
+
+      const gain = c.createGain();
+      gain.gain.setValueAtTime(0, t0);
+      gain.gain.linearRampToValueAtTime(0.10, t0 + 0.05);
+      gain.gain.linearRampToValueAtTime(0.13, t0 + 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, t0 + dur);
+
+      noise.connect(bp).connect(hp).connect(gain).connect(c.destination);
+      noise.start(t0);
+      noise.stop(t0 + dur + 0.05);
     },
     win() {
       // C5, E5, G5, C6 arpeggio
@@ -820,16 +1072,25 @@ function aiChooseSelection(state, difficulty) {
 
 let state;
 
+function resolveStartingPlayer() {
+  const v = document.getElementById('first-player').value;
+  if (v === 'random') return Math.random() < 0.5 ? 0 : 1;
+  return v === '1' ? 1 : 0;
+}
+
 function newGame() {
   state = {
     board: Array(N).fill(null),
     available: new Set(Array.from({length: N}, (_, i) => i)),
     pending: null,
-    toMove: 0,         // P1 (human) selects first
+    toMove: resolveStartingPlayer(),
     phase: 'select',   // 'select' | 'place' | 'over'
     winner: null,      // null | 0 | 1 | 'draw'
     winningLine: null,
     winInfo: null,     // { line, lineIdx, shared } | null
+    lastMove: null,    // cell index of most recent placement
+    moveLog: [],       // [{ type: 'select'|'place', player, piece, cell? }]
+    history: [],       // stack of state snapshots for Undo
     aiEnabled: document.getElementById('ai-toggle').checked,
     difficulty: document.getElementById('difficulty').value,
     showThreats: document.getElementById('threats-toggle').checked,
@@ -837,6 +1098,52 @@ function newGame() {
   };
   render();
   maybeAiTurn();
+}
+
+function snapshotState() {
+  return {
+    board: state.board.slice(),
+    available: new Set(state.available),
+    pending: state.pending,
+    toMove: state.toMove,
+    phase: state.phase,
+    winner: state.winner,
+    winningLine: state.winningLine ? state.winningLine.slice() : null,
+    winInfo: state.winInfo
+      ? { line: state.winInfo.line.slice(), lineIdx: state.winInfo.lineIdx, shared: state.winInfo.shared }
+      : null,
+    lastMove: state.lastMove,
+    moveLog: state.moveLog.slice(),
+  };
+}
+
+function restoreSnapshot(snap) {
+  state.board = snap.board;
+  state.available = snap.available;
+  state.pending = snap.pending;
+  state.toMove = snap.toMove;
+  state.phase = snap.phase;
+  state.winner = snap.winner;
+  state.winningLine = snap.winningLine;
+  state.winInfo = snap.winInfo;
+  state.lastMove = snap.lastMove;
+  state.moveLog = snap.moveLog;
+}
+
+function undo() {
+  if (state.busy || state.history.length === 0) return;
+  // Pop snapshots until a human-controlled, non-terminal state, or history runs out.
+  while (state.history.length > 0) {
+    const snap = state.history.pop();
+    restoreSnapshot(snap);
+    const isInteractive = state.phase !== 'over' && (!state.aiEnabled || state.toMove !== AI_PLAYER);
+    if (isInteractive) break;
+  }
+  render();
+  // Edge case: started a new game with AI to move; undoing leaves AI on the clock.
+  if (state.aiEnabled && state.toMove === AI_PLAYER && state.phase !== 'over') {
+    maybeAiTurn();
+  }
 }
 
 function isAiTurn() {
@@ -852,10 +1159,14 @@ function selectPiece(p) {
   if (state.phase !== 'select' || state.busy) return;
   if (!state.available.has(p)) return;
 
+  state.history.push(snapshotState());
+
+  const selector = state.toMove;
   state.available.delete(p);
   state.pending = p;
   state.toMove = 1 - state.toMove;
   state.phase = 'place';
+  state.moveLog.push({ type: 'select', player: selector, piece: p });
   Sound.select();
   render();
   maybeAiTurn();
@@ -866,9 +1177,13 @@ function placePiece(cell) {
   if (state.board[cell] !== null) return;
   if (state.pending === null) return;
 
+  state.history.push(snapshotState());
+
   state.board[cell] = state.pending;
   const placed = state.pending;
   state.pending = null;
+  state.lastMove = cell;
+  state.moveLog.push({ type: 'place', player: state.toMove, piece: placed, cell });
   Sound.place();
 
   const win = findWin(state.board);
@@ -930,6 +1245,60 @@ function makePieceEl(p, sizeClass) {
   return el;
 }
 
+function renderMoveLog() {
+  const log = document.getElementById('log');
+  log.innerHTML = '';
+  if (state.moveLog.length === 0) {
+    const empty = document.createElement('span');
+    empty.className = 'empty';
+    empty.textContent = 'No moves yet.';
+    log.appendChild(empty);
+    return;
+  }
+  state.moveLog.forEach((entry, i) => {
+    const row = document.createElement('div');
+    row.className = 'log-entry ' + entry.type;
+
+    const num = document.createElement('span');
+    num.className = 'num';
+    num.textContent = (i + 1) + '.';
+    row.appendChild(num);
+
+    const who = document.createElement('span');
+    who.className = 'who';
+    who.textContent = playerName(entry.player);
+    row.appendChild(who);
+
+    if (entry.type === 'select') {
+      const arrow = document.createElement('span');
+      arrow.className = 'arrow';
+      arrow.textContent = '→ ' + playerName(1 - entry.player) + ':';
+      row.appendChild(arrow);
+
+      row.appendChild(makePieceEl(entry.piece, 'mini'));
+
+      const desc = document.createElement('span');
+      desc.className = 'desc';
+      desc.textContent = pieceLabel(entry.piece);
+      row.appendChild(desc);
+    } else {
+      const verb = document.createElement('span');
+      verb.className = 'arrow';
+      verb.textContent = 'plays';
+      row.appendChild(verb);
+
+      const ref = document.createElement('span');
+      ref.className = 'cell-ref';
+      ref.textContent = cellLabel(entry.cell);
+      row.appendChild(ref);
+
+      row.appendChild(makePieceEl(entry.piece, 'mini'));
+    }
+    log.appendChild(row);
+  });
+  log.scrollTop = log.scrollHeight;
+}
+
 function setStatus(text, cls) {
   const s = document.getElementById('status');
   s.textContent = text;
@@ -958,25 +1327,46 @@ function render() {
     : (state.busy ? 'thinking' : '');
   setStatus(buildStatusText(), statusCls);
 
-  // Board
+  // Undo button availability
+  document.getElementById('undo').disabled = state.busy || state.history.length === 0;
+
+  // Board (5x5 grid: corner + 4 column headers, then 4 rows each prefixed by a row label)
   const boardEl = document.getElementById('board');
   boardEl.innerHTML = '';
   const placeable = state.phase === 'place' && !isAiTurn() && !state.busy;
-  const cellEls = [];
-  for (let i = 0; i < N; i++) {
-    const cell = document.createElement('div');
-    cell.className = 'cell';
-    if (state.winningLine && state.winningLine.includes(i)) cell.classList.add('win');
-    const p = state.board[i];
-    if (p === null) {
-      cell.classList.add('empty');
-      if (placeable) cell.classList.add('placeable');
-      cell.addEventListener('click', () => placePiece(i));
-    } else {
-      cell.appendChild(makePieceEl(p));
+  const cellEls = new Array(N);
+
+  // Top-left empty corner + column headers A-D
+  boardEl.appendChild(Object.assign(document.createElement('div'), { className: 'board-corner' }));
+  for (let col = 0; col < 4; col++) {
+    const lbl = document.createElement('div');
+    lbl.className = 'board-col-label';
+    lbl.textContent = String.fromCharCode(65 + col);
+    boardEl.appendChild(lbl);
+  }
+  // Each row: row label, then 4 cells
+  for (let row = 0; row < 4; row++) {
+    const rowLbl = document.createElement('div');
+    rowLbl.className = 'board-row-label';
+    rowLbl.textContent = String(row + 1);
+    boardEl.appendChild(rowLbl);
+    for (let col = 0; col < 4; col++) {
+      const i = row * 4 + col;
+      const cell = document.createElement('div');
+      cell.className = 'cell';
+      if (state.winningLine && state.winningLine.includes(i)) cell.classList.add('win');
+      if (state.lastMove === i) cell.classList.add('last-move');
+      const p = state.board[i];
+      if (p === null) {
+        cell.classList.add('empty');
+        if (placeable) cell.classList.add('placeable');
+        cell.addEventListener('click', () => placePiece(i));
+      } else {
+        cell.appendChild(makePieceEl(p));
+      }
+      cellEls[i] = cell;
+      boardEl.appendChild(cell);
     }
-    cellEls.push(cell);
-    boardEl.appendChild(cell);
   }
 
   // Pending
@@ -1041,6 +1431,8 @@ function render() {
   } else {
     bankCount.textContent = `${state.available.size} left`;
   }
+
+  renderMoveLog();
 }
 
 // ---------------------- Wire up ----------------------
@@ -1053,9 +1445,11 @@ function loadSettings() {
   const ai = document.getElementById('ai-toggle');
   const diff = document.getElementById('difficulty');
   const threats = document.getElementById('threats-toggle');
+  const first = document.getElementById('first-player');
   if (typeof s.aiEnabled === 'boolean') ai.checked = s.aiEnabled;
   if (typeof s.difficulty === 'string') diff.value = s.difficulty;
   if (typeof s.showThreats === 'boolean') threats.checked = s.showThreats;
+  if (typeof s.firstPlayer === 'string') first.value = s.firstPlayer;
   if (typeof s.muted === 'boolean') Sound.setMuted(s.muted);
   updateMuteButton();
 }
@@ -1065,6 +1459,7 @@ function saveSettings() {
     aiEnabled: document.getElementById('ai-toggle').checked,
     difficulty: document.getElementById('difficulty').value,
     showThreats: document.getElementById('threats-toggle').checked,
+    firstPlayer: document.getElementById('first-player').value,
     muted: Sound.isMuted(),
   };
   try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(s)); } catch {}
@@ -1075,11 +1470,13 @@ function updateMuteButton() {
 }
 
 document.getElementById('new-game').addEventListener('click', newGame);
+document.getElementById('undo').addEventListener('click', undo);
 document.getElementById('ai-toggle').addEventListener('change', saveSettings);
 document.getElementById('difficulty').addEventListener('change', () => {
   if (state) state.difficulty = document.getElementById('difficulty').value;
   saveSettings();
 });
+document.getElementById('first-player').addEventListener('change', saveSettings);
 document.getElementById('threats-toggle').addEventListener('change', () => {
   if (state) {
     state.showThreats = document.getElementById('threats-toggle').checked;
